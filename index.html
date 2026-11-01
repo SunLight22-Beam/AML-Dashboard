@@ -354,11 +354,14 @@ function render(){
 function go(p){cur=p;['yia','awpm','all','info','insight'].forEach(k=>document.getElementById('t-'+k).setAttribute('aria-selected',k==p));render()}
 let insightMonth=new Date().getMonth(),insightMonthChosen=false,insSiteQuery='',insGroupFilter='';
 function renderInsight(){
- if(!insightMonthChosen&&A){const current=new Date().getMonth(),available=A.M.map((name,i)=>({month:MN.indexOf(String(name||'').slice(0,3)),has:A.sites.some(s=>s.m[i]!=null)})).filter(x=>x.month>=0&&x.has).map(x=>x.month);insightMonth=available.includes(current)?current:(available.at(-1)??current)}
+ // Monthly Dashboard rows can be missing or reordered. Resolve calendar months
+ // by their labels instead of assuming row 10 is always October, etc.
+ const liveMonthIndex=month=>A?A.M.findIndex(name=>MN.indexOf(String(name||'').slice(0,3))===month):-1;
+ if(!insightMonthChosen&&A){const current=new Date().getMonth(),available=[...new Set(A.M.map(name=>MN.indexOf(String(name||'').slice(0,3))).filter(month=>month>=0))].sort((a,b)=>a-b);insightMonth=available.includes(current)?current:(available.at(-1)??current)}
  const pick=document.getElementById('ins-month');
  if(!pick.options.length)MF.forEach((m,i)=>pick.add(new Option(m,m)));
- pick.value=String(insightMonth);const m=insightMonth,month=MF[m],sites=A?A.sites:[],history=HS();
- const rows=sites.map(s=>{const old=history[s.n]?.m?.['2025']?.[m];return{name:s.n,group:s.g==='AWPM'?'AWPT':(s.g||'Other'),linked:isSiteRegisterLinked(s.n),now:s.m[m]??null,prev:old??null}}).filter(x=>x.now!=null);
+ pick.value=String(insightMonth);const m=insightMonth,month=MF[m],monthIndex=liveMonthIndex(m),sites=A?A.sites:[],history=HS();
+ const rows=sites.map(s=>{const old=history[s.n]?.m?.['2025']?.[m];return{name:s.n,group:s.g==='AWPM'?'AWPT':(s.g||'Other'),linked:isSiteRegisterLinked(s.n),now:monthIndex<0?null:(s.m[monthIndex]??null),prev:old??null}}).filter(x=>x.now!=null);
  const groups=[...new Set(rows.map(x=>x.group))].sort((a,b)=>a.localeCompare(b));
  const total=rows.reduce((a,x)=>a+(+x.now||0),0),prev=rows.reduce((a,x)=>a+(+x.prev||0),0),hasPrev=rows.some(x=>x.prev!=null);
  const growth=hasPrev&&prev?((total-prev)/prev*100):null;
