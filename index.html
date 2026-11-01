@@ -216,11 +216,11 @@ button.link-badge{cursor:pointer}button.link-badge:hover{background:#ffe0aa;colo
 </div>
 <footer><img alt=""><span>Solar monitoring · YIA · AWPM · all sites</span><span class="cr">© 2026 Aung Kaung Set. Designed and developed by Aung Kaung Set for Asia Mega Link. All rights reserved.</span></footer></main>
 <script>
-/* ============ SETUP: protected Cloudflare Pages API ============
- The browser calls this same-site Pages Function. It forwards allowed requests
- to Apps Script using a secret stored only in Cloudflare and Apps Script. */
+/* ============ SETUP: protected Cloudflare Worker API ============
+ The browser calls this same-site Worker. It verifies the signed-in account,
+ then forwards allowed requests to Apps Script using a server-side secret. */
 const CONFIG={
- api:location.protocol==='file:'?'':'/api', // use the protected Pages Function when hosted
+ api:location.protocol==='file:'?'':'/api', // use the protected Worker endpoint when hosted
  doc2026:'',      // optional legacy: published entire 2026 document as .xlsx
  monthlyCsv:'',   // tab: Monthly Dashboard   (needed for site data and the All sites tab)
  yiaCsv:'',       // tab: YIA Project         (savings and payments for YIA)
@@ -451,7 +451,7 @@ function tbl(){
 function renderAll(){
  const hs=document.getElementById('ah'),as=document.getElementById('as');
  if(!A){hs.innerHTML='–';document.getElementById('al').textContent='';document.getElementById('ak').innerHTML='';document.getElementById('at').innerHTML='';
-  as.textContent=apiError?'The live data request failed: '+apiError+'. Check the protected Pages Function and its server-side settings.':CONFIG.api?'Connecting to the Google Sheets data service…':'Saved snapshot. Deploy through the protected Cloudflare Pages setup to load live site data.';return}
+  as.textContent=apiError?'The live data request failed: '+apiError+'. Check the protected Cloudflare Worker and its server-side settings.':CONFIG.api?'Connecting to the Google Sheets data service…':'Saved snapshot. Deploy through the protected Cloudflare Worker setup to load live site data.';return}
  const L=A.M.length-1,ytd=sum(A.all),act=A.sites.filter(s=>s.y>0).length,top=A.sites.slice().sort((a,b)=>b.y-a.y),tot=sum(A.sites.map(s=>s.y))||1;
  const g=k=>sum(A.sites.filter(s=>s.g==k).map(s=>s.y)),pc=A.all[L-1]?(A.all[L]-A.all[L-1])/A.all[L-1]*100:0;
  hs.innerHTML=f(ytd)+'<small>kWh</small>';
@@ -588,7 +588,7 @@ document.getElementById('it').onclick=e=>{const t=e.target.closest('th[data-k]')
 window.addEventListener('solar-auth-ready',()=>{
  go(location.hash=='#awpm'?'awpm':location.hash=='#all'?'all':location.hash=='#info'?'info':location.hash=='#insight'?'insight':'yia');
  try{document.querySelector('footer img').src=document.querySelector('.logo').src}catch(e){}
- if(CONFIG.api)startApi();else if(CONFIG.doc2026)startDoc();else if(CONFIG.monthlyCsv)startCsv();else st('saved snapshot. Deploy through the protected Cloudflare setup to load live data.');
+ if(CONFIG.api)startApi();else if(CONFIG.doc2026)startDoc();else if(CONFIG.monthlyCsv)startCsv();else st('saved snapshot. Deploy through the protected Cloudflare Worker setup to load live data.');
 });
 
 </script>
