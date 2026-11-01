@@ -156,7 +156,7 @@ button.link-badge{cursor:pointer}button.link-badge:hover{background:#ffe0aa;colo
 [hidden]{display:none!important}
 </style></head>
 <body>
-<div id="auth-gate" class="auth-gate"><section class="auth-card"><h1>Solar Dashboard</h1><p>Sign in with an approved Google account to view the dashboard.</p><button id="auth-sign-in" type="button">Sign in with Google</button><p id="auth-status" class="auth-status" role="status">Preparing secure sign-in…</p></section></div>
+<div id="auth-gate" class="auth-gate"><section class="auth-card"><h1>Solar Dashboard</h1><p>Sign in with a Google account to view the dashboard.</p><button id="auth-sign-in" type="button">Sign in with Google</button><p id="auth-status" class="auth-status" role="status">Preparing secure sign-in…</p></section></div>
 <div id="auth-bar" class="auth-bar" hidden><span id="auth-email"></span><button id="auth-sign-out" type="button">Sign out</button></div>
 <main id="dashboard" hidden>
 <header>
@@ -620,7 +620,7 @@ if(location.protocol==='file:'){
  signIn.onclick=async()=>{signIn.disabled=true;say('Opening Google sign-in…');try{await signInWithPopup(auth,provider)}catch(e){say(e.code==='auth/unauthorized-domain'?'This website address is not yet allowed in Firebase. Tell the owner the site URL.':'Google sign-in could not start: '+(e.message||e.code))}finally{signIn.disabled=false}};
  signOutButton.onclick=async()=>{await signOut(auth);location.reload()};
  onAuthStateChanged(auth,async user=>{
-  if(!user){window.solarFirebaseUser=null;delete window.HIST;document.querySelectorAll('script[data-protected-history]').forEach(script=>script.remove());main.hidden=true;bar.hidden=true;gate.hidden=false;signIn.hidden=false;if(!status.dataset.denied)say('Sign in with an approved Google account to view the dashboard.');status.dataset.denied='';return}
+  if(!user){window.solarFirebaseUser=null;delete window.HIST;document.querySelectorAll('script[data-protected-history]').forEach(script=>script.remove());main.hidden=true;bar.hidden=true;gate.hidden=false;signIn.hidden=false;if(!status.dataset.denied)say('Sign in with a Google account to view the dashboard.');status.dataset.denied='';return}
   say('Checking approved access…');signIn.hidden=true;
   try{
    const token=await user.getIdToken(),check=await fetch('/api?session=1',{cache:'no-store',headers:{Authorization:'Bearer '+token}});

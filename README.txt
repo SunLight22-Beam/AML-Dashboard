@@ -13,8 +13,9 @@ LOCAL FILES
 
 AUTHENTICATION
   Firebase project: solar-dashboard-login. Google sign-in is enabled.
-  The Worker verifies Firebase ID tokens and allows only addresses in the
-  SOLAR_ALLOWED_EMAILS secret. Both /api and /history-data.js require an approved sign-in.
+  The Worker verifies Firebase ID tokens and requires a verified Google account.
+  Any Google account holder with the website URL can view the dashboard. Both /api and
+  /history-data.js require a signed-in Google account.
   Do not deploy only the static files: the history data would then be public.
 
 DEPLOY THE EXISTING CLOUDFLARE WORKER
@@ -27,11 +28,10 @@ DEPLOY THE EXISTING CLOUDFLARE WORKER
 WORKER SECRETS
   In Cloudflare Workers & Pages > solar-dashboard-private > Settings > Variables and Secrets,
   add these as encrypted secrets for Production:
-    SOLAR_ALLOWED_EMAILS  approved email addresses, separated by commas
     SOLAR_SCRIPT_URL      Apps Script web app URL ending in /exec
     SOLAR_API_KEY         same random key saved in Apps Script Script Properties
-  Do not put these secrets in index.html, GitHub, or chat. If no email list is configured, access
-  is denied to everyone.
+  Do not put these secrets in index.html, GitHub, or chat. The old SOLAR_ALLOWED_EMAILS secret is
+  no longer used by the code.
 
 FIREBASE DOMAIN
   Add the site's hostname (without https:// or a trailing slash) in Firebase Authentication >

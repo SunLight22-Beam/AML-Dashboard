@@ -15,7 +15,7 @@ export async function onRequest(context) {
   });
   const authHeader = context.request.headers.get('Authorization') || '';
   const match = authHeader.match(/^Bearer\s+(.+)$/i);
-  if (!match) return denied('Sign in with an approved Google account to continue.');
+  if (!match) return denied('Sign in with a Google account to continue.');
 
   let claims;
   try {
@@ -24,12 +24,9 @@ export async function onRequest(context) {
     return denied('Your sign-in could not be verified. Please sign in again.');
   }
 
-  const allowlist = String(context.env.SOLAR_ALLOWED_EMAILS || '')
-    .split(/[;,\n]/).map(email => email.trim().toLowerCase()).filter(Boolean);
-  if (!allowlist.length) return denied('The dashboard owner has not configured the approved email list yet.', 503);
   const email = String(claims.email || '').trim().toLowerCase();
-  if (!email || claims.email_verified !== true || !allowlist.includes(email)) {
-    return denied('This Google account is not on the approved list.', 403);
+  if (!email || claims.email_verified !== true) {
+    return denied('Use a verified Google account to view the dashboard.', 403);
   }
 
   if (url.pathname === '/api' && url.searchParams.get('session') === '1') {
