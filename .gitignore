@@ -1,4 +1,5 @@
 dist/
+node_modules/
 solar-dashboard.zip
 Code.gs
 Not in Database.tsv
